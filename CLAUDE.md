@@ -25,7 +25,8 @@ simplest correct option; no speculative features, no dead code.
 - Colours, fonts and sizes come only from `src/styles/tokens.css` (documented in
   `docs/design-tokens.md`). ESLint rejects arbitrary hex/px Tailwind values.
 - Square corners, no drop shadows, Playfair for display, Inter for text. Only tags and chips
-  (category pills, filter chips), avatars and dots are round (`docs/design-tokens.md` section 9).
+  (category pills, filter chips), avatars and dots are round (`docs/design-tokens.md` section 9),
+  and the main buttons of Home, the member map, the header and the footer (`sweepButtonClasses`, section 10).
 - Routes live in `src/app/routes.ts` with per-page meta; secondary pages are lazy. Pages in
   `src/pages/` stay thin and compose `components/` and `features/`.
 - Feature code lives in `src/features/<name>/`. Shared primitives live in `src/components/ui/`
@@ -100,6 +101,10 @@ test/                 integration tests + support/ (test DB, fixtures, fakes, to
 - Responses are wrapped: `{ user }`, `{ categories }`, `{ referrals, counts, nextCursor }`.
 - Lists that can grow use keyset pagination on `(created_at, id)` with an opaque cursor
   (`lib/cursor.ts`: `cursorParam`, `keysetBefore`, `paginate`), backed by a matching index.
+- The public member map (`features/memberMap`) is the only place visitors see members: name, a
+  photo address and a random key (`lib/publicKeys.ts`), never an id, role, contact detail, place,
+  occupation or referral. Stored photo URLs contain the user id, so the map serves small copies
+  under its own addresses. Don't add fields to it.
 - Reads of community content are public, except Queries (signed in only); writes go through `requireAuth`, `requireApproved`,
   then a policy check in the service (`getScopedActor` loads an ambassador's categories).
   Posting is limited per member (`writeRateLimit`).
@@ -184,7 +189,7 @@ test/                 integration tests + support/ (test DB, fixtures, fakes, to
 ### Tests
 
 - `node:test` + `node:assert/strict`, run by Node directly. Unit tests sit next to the code
-  (`*.test.ts` in `src/`) and need no database.
+  (`*.test.ts` in `src/`, server and client) and need no database.
 - Integration tests live in `test/integration/`. Each file creates its own throwaway database
   (Supabase shim, all migrations, seed) inside the Docker Postgres from `test/compose.yaml`,
   and skips with an explanation when `TEST_DATABASE_URL` is unset. Use `test/support/` fakes

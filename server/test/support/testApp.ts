@@ -7,6 +7,7 @@ import type { Db } from '../../src/db/schema.ts';
 import type { AccessTokenVerifier } from '../../src/lib/accessToken.ts';
 import type { AvatarStorage, AvatarUrl } from '../../src/lib/avatarStorage.ts';
 import type { IdentityProvider } from '../../src/lib/identity.ts';
+import { createPublicKeyer } from '../../src/lib/publicKeys.ts';
 import type { ErrorBody } from '../../src/middleware/errorHandler.ts';
 import { createFakeAvatarStorage } from './fakeAvatarStorage.ts';
 
@@ -58,6 +59,7 @@ export async function startTestApp(deps: {
     identity: deps.identity ?? NO_IDENTITY,
     verifyAccessToken: deps.verifyAccessToken ?? NO_TOKENS,
     avatars: deps.avatars ?? createFakeAvatarStorage(),
+    publicKey: createPublicKeyer('test-secret', 'test'),
   });
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));

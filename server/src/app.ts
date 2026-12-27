@@ -12,6 +12,7 @@ import { categoriesRoutes } from './features/categories/categories.routes.ts';
 import { categoryRequestsRoutes } from './features/categoryRequests/categoryRequests.routes.ts';
 import { commentsRoutes } from './features/comments/comments.routes.ts';
 import { healthRoutes } from './features/health/health.routes.ts';
+import { memberMapRoutes } from './features/memberMap/memberMap.routes.ts';
 import { membersRoutes } from './features/members/members.routes.ts';
 import { notificationsRoutes } from './features/notifications/notifications.routes.ts';
 import { profileOptionsRoutes } from './features/profileOptions/profileOptions.routes.ts';
@@ -21,6 +22,7 @@ import { usersRoutes } from './features/users/users.routes.ts';
 import type { AccessTokenVerifier } from './lib/accessToken.ts';
 import type { AvatarStorage } from './lib/avatarStorage.ts';
 import type { IdentityProvider } from './lib/identity.ts';
+import type { PublicKeyer } from './lib/publicKeys.ts';
 import { requireAuth } from './middleware/authenticate.ts';
 import { errorHandler, notFound } from './middleware/errorHandler.ts';
 import { apiRateLimit, writeRateLimit } from './middleware/rateLimits.ts';
@@ -37,6 +39,8 @@ export interface AppDeps extends Pick<
   verifyAccessToken: AccessTokenVerifier;
   /** Profile photos (Cloudflare R2), and the one place a photo's key becomes its URL. */
   avatars: AvatarStorage;
+  /** Opaque public names for members and photos on the public member map. */
+  publicKey: PublicKeyer;
 }
 
 const BODY_LIMIT = '16kb';
@@ -80,6 +84,7 @@ function apiRouter(deps: AppDeps): Router {
     res.set('Cache-Control', 'no-store'); // responses carry personal data
     next();
   });
+  router.use(memberMapRoutes(deps)); //            GET  /members/map[/photos/:token] (public)
   router.use(apiRateLimit(deps.clientIpHeader));
 
   router.use(healthRoutes()); //                     GET  /health

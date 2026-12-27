@@ -1,127 +1,71 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 
 import { NAV_LINKS } from '../../app/site';
-import { Motto } from '../ui/Motto';
-import { Wordmark } from '../ui/Wordmark';
+import { useDismiss } from '../../lib/useDismiss';
 import { Container } from './Container';
 import { NavItem, AccountLink } from './NavItem';
 
-/** Must match the `sm` breakpoint where the desktop nav takes over. */
-const DESKTOP_QUERY = '(min-width: 40rem)';
-
 /**
- * Full-screen mobile menu built on the native modal <dialog>:
- * - showModal() makes the rest of the page inert, so focus stays inside.
- * - Escape fires the dialog's native `cancel` → `close`.
- * - Focus returns to the menu button on close.
- * - Closes on navigation and when the viewport widens to desktop.
+ * Phones and tablets: a menu button, and the pages in a sheet that drops from the header over
+ * the page. Not modal: it closes on Escape (focus back on the button), a tap outside, focus
+ * moving elsewhere, and on navigating.
  */
 export function MobileNav() {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const openButtonRef = useRef<HTMLButtonElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
-
-  const show = () => {
-    const dialog = dialogRef.current;
-    if (!dialog || dialog.open) return;
-    dialog.showModal();
-    setOpen(true);
-    closeButtonRef.current?.focus();
-  };
-
-  const hide = useCallback(() => {
-    if (dialogRef.current?.open) dialogRef.current.close();
-  }, []);
-
-  const handleClose = () => {
+  const close = () => {
     setOpen(false);
-    openButtonRef.current?.focus();
   };
+  useDismiss(open, close, wrapperRef, buttonRef);
 
-  useEffect(hide, [pathname, hide]);
-
-  useEffect(() => {
-    const mql = window.matchMedia(DESKTOP_QUERY);
-    const onChange = (e: MediaQueryListEvent) => {
-      if (e.matches) hide();
-    };
-    mql.addEventListener('change', onChange);
-    return () => {
-      mql.removeEventListener('change', onChange);
-    };
-  }, [hide]);
+  // Any navigation (back included) closes it.
+  const { key } = useLocation();
+  const [openedAt, setOpenedAt] = useState(key);
+  if (open && openedAt !== key) setOpen(false);
 
   return (
-    <>
+    <div ref={wrapperRef} className="wide:hidden">
       <button
-        ref={openButtonRef}
+        ref={buttonRef}
         type="button"
-        onClick={show}
-        aria-label="Open menu"
-        aria-haspopup="dialog"
+        onClick={() => {
+          setOpen(!open);
+          setOpenedAt(key);
+        }}
+        aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
         aria-controls="mobile-nav"
-        className="-mr-2 grid size-11 place-items-center text-text sm:hidden"
+        className="-mr-2.5 grid size-11 place-items-center text-text"
       >
-        <MenuIcon />
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none">
+          <path
+            d={open ? 'M6 6l12 12M18 6 6 18' : 'M4 8h16M4 16h16'}
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+        </svg>
       </button>
 
-      <dialog
-        ref={dialogRef}
+      <nav
         id="mobile-nav"
-        aria-label="Menu"
-        data-tone="inverse"
-        onClose={handleClose}
-        className="m-0 size-full max-h-none max-w-none bg-bg p-0 text-text backdrop:bg-transparent sm:hidden"
+        aria-label="Mobile"
+        hidden={!open}
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--spacing-header))] overflow-y-auto overscroll-contain border-b border-border bg-bg pb-5"
       >
-        <div className="flex min-h-full animate-rise flex-col">
-          <Container className="flex h-header shrink-0 items-center justify-between">
-            <Wordmark onClick={hide} />
-            <button
-              ref={closeButtonRef}
-              type="button"
-              onClick={hide}
-              aria-label="Close menu"
-              className="-mr-2 grid size-11 place-items-center text-text"
-            >
-              <CloseIcon />
-            </button>
-          </Container>
-
-          <Container as="nav" aria-label="Mobile" className="flex flex-1 flex-col pt-10 pb-12">
-            <ul className="flex flex-col gap-2 font-display text-h2">
-              {NAV_LINKS.map((link) => (
-                <li key={link.to}>
-                  <NavItem {...link} onNavigate={hide} className="block py-2" />
-                </li>
-              ))}
-              <li>
-                <AccountLink className="block py-2" onNavigate={hide} />
-              </li>
-            </ul>
-            <Motto className="mt-auto pt-12" />
-          </Container>
-        </div>
-      </dialog>
-    </>
-  );
-}
-
-function MenuIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none">
-      <path d="M4 9h16M4 15h16" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none">
-      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
+        <Container as="ul" className="text-lede">
+          {NAV_LINKS.map((link) => (
+            <li key={link.to} className="border-b border-border">
+              <NavItem {...link} onNavigate={close} className="w-full py-1.5" />
+            </li>
+          ))}
+          <li className="border-b border-border">
+            <AccountLink onNavigate={close} className="w-full py-1.5" />
+          </li>
+        </Container>
+      </nav>
+    </div>
   );
 }

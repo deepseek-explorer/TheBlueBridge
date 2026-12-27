@@ -152,21 +152,20 @@ On a filled (navy) chip the dot gets a paper ring so black stays visible.
 - Self-hosted via `@fontsource` (Playfair Display 400/500/600 + 400/500 italic, Inter
   variable), latin subset, `font-display: swap`. Only the two most critical faces are preloaded.
 
-| Token                       | Family            | Mobile (<640)                 | ≥640 / desktop                                   | Reference usage                                          |
-| --------------------------- | ----------------- | ----------------------------- | ------------------------------------------------ | -------------------------------------------------------- |
-| `--text-display`            | Playfair          | 2.25rem / 1.15 **[new]**      | 3.5rem / 1.1                                     | Home statement **[new]**                                 |
-| `--text-h1`                 | Playfair          | 1.875rem / 1.2 (30/36)        | 2.25rem / 1.11 (36/40) → 2.75rem at lg **[new]** | About / Community `h1`                                   |
-| `--text-h2`                 | Playfair          | 1.875rem / 1.2                | 1.875rem → 2.25rem at lg                         | "Connection. Community. Confluence."                     |
-| `--text-lead-serif`         | Playfair          | 1.5rem / 1.375 (24/33)        | 1.75rem / 1.375 (28/38.5)                        | Problem statement; About closing (italic)                |
-| `--text-tagline`            | Playfair _italic_ | 1.5rem / 1.33 (24/32)         | 1.875rem / 1.2 (30/36)                           | Hero tagline                                             |
-| `--text-h3`                 | Playfair          | 1.25rem / 1.4 (20/28)         | same                                             | Pillar labels, audience headings                         |
-| `--text-wordmark`           | Playfair          | 1.25rem / 1.4, tracking 0.5px | same                                             | Header wordmark (footer 18/28)                           |
-| `--text-lg`                 | Inter             | 1.125rem / 1.625 (18/29.25)   | same                                             | All body paragraphs (muted)                              |
-| `--text-base`               | Inter             | 1rem / 1.5                    | same                                             | Closing body copy                                        |
-| `--text-sm`                 | Inter             | 0.875rem / 1.43 (14/20)       | same                                             | Nav, buttons, inputs                                     |
-| `--text-xs`                 | Inter             | 0.75rem / 1.33 (12/16)        | same                                             | Copyright                                                |
-| `--tracking-wordmark`       |                   | 0.5px                         |                                                  | Wordmark                                                 |
-| `--tracking-caps` **[new]** | Inter             | 0.18em                        |                                                  | Small-caps eyebrows (echoes the image's spaced sub-line) |
+| Token                       | Family   | Mobile (<640)                 | ≥640 / desktop                                   | Reference usage                                          |
+| --------------------------- | -------- | ----------------------------- | ------------------------------------------------ | -------------------------------------------------------- |
+| `--text-display`            | Playfair | 2.25rem / 1.15 **[new]**      | 3.5rem / 1.1                                     | Home statement **[new]**                                 |
+| `--text-h1`                 | Playfair | 1.875rem / 1.2 (30/36)        | 2.25rem / 1.11 (36/40) → 2.75rem at lg **[new]** | About / Community `h1`                                   |
+| `--text-h2`                 | Playfair | 1.875rem / 1.2                | 1.875rem → 2.25rem at lg                         | "Connection. Community. Confluence."                     |
+| `--text-lead-serif`         | Playfair | 1.5rem / 1.375 (24/33)        | 1.75rem / 1.375 (28/38.5)                        | Problem statement; About closing (italic)                |
+| `--text-h3`                 | Playfair | 1.25rem / 1.4 (20/28)         | same                                             | Pillar labels, audience headings                         |
+| `--text-wordmark`           | Playfair | 1.25rem / 1.4, tracking 0.5px | same                                             | Header wordmark (footer 18/28)                           |
+| `--text-lg`                 | Inter    | 1.125rem / 1.625 (18/29.25)   | same                                             | All body paragraphs (muted)                              |
+| `--text-base`               | Inter    | 1rem / 1.5                    | same                                             | Closing body copy                                        |
+| `--text-sm`                 | Inter    | 0.875rem / 1.43 (14/20)       | same                                             | Nav, buttons, inputs                                     |
+| `--text-xs`                 | Inter    | 0.75rem / 1.33 (12/16)        | same                                             | Copyright                                                |
+| `--tracking-wordmark`       |          | 0.5px                         |                                                  | Wordmark                                                 |
+| `--tracking-caps` **[new]** | Inter    | 0.18em                        |                                                  | Small-caps eyebrows (echoes the image's spaced sub-line) |
 
 Reading measure: reference paragraphs cap at `64rem` (≈150 characters, too long).
 Blog articles and query pages fill the page column (the title, author block, body and comments
@@ -214,7 +213,8 @@ wrapping. Checked at 320, 360, 390, 768 and 1280 px.
 - Header and footer: the text "The Blue Bridge" in Playfair Display 400 (header 20 px,
   tracking 0.5px; footer 18 px), colour `paper`. No graphic logo file exists
   (`/logo.*` returns 404).
-- Hero: the lockup lives inside `hero-bridge.jpg` (1758×878, 149 KB JPEG).
+- Hero: the source `hero-bridge.jpg` (1758×878) has the lockup in it. The page uses it cropped
+  above the lettering and sets the name as text.
 - Favicon: `/favicon.ico` (64×64). Copied to `public/`.
 
 ## 7. Reference issues to fix in the rebuild
@@ -239,8 +239,8 @@ wrapping. Checked at 320, 360, 390, 768 and 1280 px.
   compile. ESLint also rejects arbitrary hex or px values (`bg-[#123456]`, `p-[13px]`).
 - **Tokens added during the build:**
   - `--text-body-lg`: the larger sans paragraph size used for lead paragraphs.
-  - `--container-hero`: 110rem, the hero image's natural width.
-  - `--aspect-hero`, `--aspect-hero-crop` (8/5 on mobile, to enlarge the lockup) and `--aspect-figures`.
+  - `--container-hero`: 95rem, the widest the hero image is drawn.
+  - `--aspect-hero` (1758/426, the art cropped above its lettering).
   - `--spacing-gutter`, `--spacing-header` and `--spacing-section` (fluid).
   - `--animate-rise`, `--animate-fade` and `--animate-twinkle`.
   - Blogs section (2026-11-05): `--text-title` (fluid 19→23px, feed card and topic titles);
@@ -253,7 +253,7 @@ wrapping. Checked at 320, 360, 390, 768 and 1280 px.
     left rule in the variant's colour, no shadow. Reduced motion neutralises the motion and
     hides the progress bar.
   - Avatars and status dots use `rounded-full`; everything else stays square-cornered.
-- **Type scale:** display, h1, h2, lead and tagline are fluid `clamp()` values whose rem term
+- **Type scale:** display, h1, h2 and lead are fluid `clamp()` values whose rem term
   keeps them scaling with browser zoom. Their mobile and desktop ends match section 3.
 - **Pillar copy:** approved 2026-11-03, as proposed.
 
@@ -274,3 +274,24 @@ Extra tokens: `--container-blogs` (93rem: the three columns from 1280px, wider t
 navbar's `--container-page`); `--color-text-secondary` (`slate-700 #454d61`, 8.4:1 on white, feed excerpts);
 `--text-page-title` (2rem), `--text-row-title` (20 to 22px / 1.25), `--text-panel-title`
 (22px / 1.3), `--text-meta` (13px), `--text-excerpt` (15px / 1.55); `--animate-row-in`.
+
+## 10. Home page **[new, 2026-12-27]**
+
+- **Pills.** The main action buttons of the home page, the header ("Join"), the footer and the
+  member map are fully round (`components/ui/sweepButtonClasses`): 50px high, 44px in the header
+  and on the map. Cards, frames,
+  inputs and every other button on the site stay square.
+- **Brand line.** `bg-bridge` / `bg-bridge-down` (blue to pink) and `border-bridge` (the same as an
+  outline) are utilities in `index.css`.
+- **Equal sections.** `--spacing-band`: the screen less the header, 620 to 820px, from `lg`.
+  `--spacing-band-gap`: from a section's header to its content.
+- **Type.** `--text-hero`, `--text-hero-line`, `--text-question` (every section's heading),
+  `--text-statement`, `--text-lede` (supporting text, the same in every section),
+  `--text-lede-sm` (17px, under Blogs and Queries, so their titles lead),
+  `--text-card-title`, `--text-motto`.
+- **Tints.** `--color-accent-tint`, `--color-accent-2-tint`: behind icons and letters.
+- **Breakpoint.** `wide` (900px): the full navbar and the side-by-side layouts.
+- `--animate-flow`: the dashes of the bridge's arrows.
+- **Member map (Community).** `--spacing-map`: its section from `lg`, the screen less the header,
+  600 to 820px. `--color-map` (ivory, #f2e9d5): its background, darker than the paper around it, so
+  its edges and movement show. `--spacing-map-phone`: the map alone, under its heading, on smaller screens.

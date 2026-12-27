@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 
 import { cn } from '../../../lib/cn';
+import { useDismiss } from '../../../lib/useDismiss';
 import { useQueryData } from '../../../lib/useQuery';
 import { useAuth } from '../../auth/authContext';
 import { UNREAD_COUNT_KEY } from '../api';
@@ -36,32 +37,10 @@ export function NotificationMenu({ className }: { className?: string }) {
     setOpenedAt(key);
   }
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!wrapperRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    };
-    // Focus moved to something outside (Tab past the end). A click on plain text inside has
-    // no related target and keeps it open.
-    const wrapper = wrapperRef.current;
-    const onFocusOut = (event: FocusEvent) => {
-      const next = event.relatedTarget;
-      if (next instanceof Node && !wrapper?.contains(next)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    wrapper?.addEventListener('focusout', onFocusOut);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-      wrapper?.removeEventListener('focusout', onFocusOut);
-    };
-  }, [open]);
+  const close = () => {
+    setOpen(false);
+  };
+  useDismiss(open, close, wrapperRef, buttonRef);
 
   if (state.status !== 'signedIn') return null;
 

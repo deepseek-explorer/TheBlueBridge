@@ -6,6 +6,7 @@ import { Avatar } from '../../../components/ui/Avatar';
 import { Button } from '../../../components/ui/Button';
 import { LoadMoreButton } from '../../../components/ui/LoadMoreButton';
 import { SearchFilterBar } from '../../../components/ui/SearchFilterBar';
+import { SectionHeading } from '../../../components/ui/SectionHeading';
 import { Skeleton } from '../../../components/ui/Skeleton';
 import { StateMessage } from '../../../components/ui/StateMessage';
 import { useDebouncedValue } from '../../../lib/useDebouncedValue';
@@ -30,7 +31,7 @@ import { RoleSections } from './RoleSections';
 const isRole = (id: string): id is Role => ROLE_SECTIONS.some((s) => s.role === id);
 
 /**
- * The member directory, below the Community page's introduction: one search and role
+ * The member directory, below the Community page's map: one search and role
  * filter, then the people grouped as Admins, Ambassadors and Members (search results stay
  * in their groups). It carries contact details, so only approved members see it.
  */
@@ -39,20 +40,16 @@ export function MemberDirectory() {
   const me = state.status === 'signedIn' ? state.me : null;
 
   return (
-    <Section aria-labelledby="directory-title" className="border-t border-border">
+    <Section aria-labelledby="directory-title">
       <Container>
         <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-reading">
-            <h2 id="directory-title" className="text-h2 tracking-tight">
-              The community
-            </h2>
-            <div
-              aria-hidden="true"
-              className="mt-4 h-px w-24 bg-linear-to-r from-accent-soft to-accent-2-soft"
-            />
-            <p className="mt-4 text-text-muted">
-              Admins, ambassadors and members of The Blue Bridge. Open a profile to get in touch.
-            </p>
+            <SectionHeading
+              id="directory-title"
+              intro="Admins, ambassadors and members of The Blue Bridge. Open a profile to get in touch."
+            >
+              Member directory
+            </SectionHeading>
           </div>
           <CommunitySize />
         </header>

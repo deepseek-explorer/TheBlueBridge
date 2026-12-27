@@ -38,23 +38,23 @@ server at runtime. `npm run typecheck` is what checks the types.
 
 ## All commands (run from the repo root)
 
-| Command                                              | What it does                                                                        |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `npm run dev`                                        | Client and server dev servers together                                              |
-| `npm run check`                                      | Typecheck, lint and format-check everything, then build                             |
-| `npm run build`                                      | Production build of the client into `client/dist/`, plus a type check of the server |
-| `npm run typecheck`                                  | TypeScript check of both workspaces                                                 |
-| `npm run lint` / `npm run format`                    | ESLint / Prettier across the repo                                                   |
-| `npm test`                                           | Server unit tests (permission policies, referral codes). No database needed         |
-| `npm run test:db:up -w server`                       | Start the disposable Postgres for integration tests (Docker)                        |
-| `npm run test:integration`                           | Server integration tests (API, constraints, RLS, query plans, migrations)           |
-| `npm run test:db:down -w server`                     | Stop and discard the test Postgres                                                  |
-| `npm run db:migrate -w server`                       | Apply pending SQL migrations to `DATABASE_URL` (list: `docs/DATABASE.md`)           |
-| `npm run db:seed -w server`                          | Insert the starting categories if missing (never changes admins' edits; repeatable) |
-| `npm run db:migrate:prod -w server` / `db:seed:prod` | The same against PROD, using `server/.env.production.local`                         |
-| `npm run preview -w client`                          | Serve the built client locally (proxies `/api`)                                     |
-| `npm run start -w server`                            | Run the API in production mode                                                      |
-| `npm run images -w client`                           | Regenerate responsive images from `client/src/assets/source/`                       |
+| Command                                              | What it does                                                                                        |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                        | Client and server dev servers together                                                              |
+| `npm run check`                                      | Typecheck, lint and format-check everything, then build                                             |
+| `npm run build`                                      | Production build of the client into `client/dist/`, plus a type check of the server                 |
+| `npm run typecheck`                                  | TypeScript check of both workspaces                                                                 |
+| `npm run lint` / `npm run format`                    | ESLint / Prettier across the repo                                                                   |
+| `npm test`                                           | Unit tests, server (policies, referral codes, …) and client (member map layout). No database needed |
+| `npm run test:db:up -w server`                       | Start the disposable Postgres for integration tests (Docker)                                        |
+| `npm run test:integration`                           | Server integration tests (API, constraints, RLS, query plans, migrations)                           |
+| `npm run test:db:down -w server`                     | Stop and discard the test Postgres                                                                  |
+| `npm run db:migrate -w server`                       | Apply pending SQL migrations to `DATABASE_URL` (list: `docs/DATABASE.md`)                           |
+| `npm run db:seed -w server`                          | Insert the starting categories if missing (never changes admins' edits; repeatable)                 |
+| `npm run db:migrate:prod -w server` / `db:seed:prod` | The same against PROD, using `server/.env.production.local`                                         |
+| `npm run preview -w client`                          | Serve the built client locally (proxies `/api`)                                                     |
+| `npm run start -w server`                            | Run the API in production mode                                                                      |
+| `npm run images -w client`                           | Regenerate responsive images from `client/src/assets/source/`                                       |
 
 Add a dependency to one side with `npm install <pkg> -w client` (or `-w server`).
 Ask first (see [`CLAUDE.md`](CLAUDE.md)).
@@ -130,6 +130,8 @@ Everything is under `/api`. Reads are public; writes need an approved account (B
 | `GET /members/:id`                                    | approved: an approved member's full profile, phone and email included                                                                                                            |
 | `GET /members/:id/blogs`, `/comments`                 | approved: a member's blogs and comments for their profile, newest first, paged                                                                                                   |
 | `GET /members/count`                                  | anyone: `{ count }` of approved admins, ambassadors and members                                                                                                                  |
+| `GET /members/map`                                    | anyone: `{ members: [{ key, name, photoUrl }] }`, approved people only. `key` is random-looking and stable, not the user id. Up to about 2 minutes behind (cached)               |
+| `GET /members/map/photos/:token`                      | anyone: a 160 px copy of a photo on the map, under an address that does not contain the user id                                                                                  |
 | `GET /blogs?cursor&limit&q&categories`                | anyone: the Feed. `q` searches (2–100 chars), `categories` = ids, any match                                                                                                      |
 | `GET /blogs/:id`                                      | anyone                                                                                                                                                                           |
 | `POST /blogs`                                         | approved                                                                                                                                                                         |

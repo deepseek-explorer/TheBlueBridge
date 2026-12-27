@@ -13,7 +13,10 @@ export function useHashTarget(id: string, ref: RefObject<HTMLElement | null>, re
     if (!ready || hash !== `#${id}`) return;
     // After the page has settled at its top (RootLayout) and painted.
     const frame = requestAnimationFrame(() => {
-      if (ref.current) scrollIntoViewGently(ref.current, 'start');
+      if (!ref.current) return;
+      scrollIntoViewGently(ref.current, 'start');
+      // Where the section can take focus (tabindex="-1"), Tab continues from it.
+      ref.current.focus({ preventScroll: true });
     });
     return () => {
       cancelAnimationFrame(frame);

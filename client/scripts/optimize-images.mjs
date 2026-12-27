@@ -21,15 +21,10 @@ const JOBS = [
   {
     name: 'hero-bridge',
     source: 'hero-bridge.jpg',
+    // The full width of the bridge, without the lettering under it (the page sets the name as
+    // text). The hero's moving lights are drawn for exactly this crop (sections/home/Hero.tsx).
+    extract: { left: 0, top: 92, width: 1758, height: 426 },
     widths: [640, 960, 1280, 1758],
-  },
-  {
-    // The two figures meeting mid-bridge: one blue, one pink. Used on
-    // Community, where the two audiences carry the same blue/pink accents.
-    name: 'bridge-figures',
-    source: 'hero-bridge.jpg',
-    extract: { left: 479, top: 100, width: 800, height: 400 },
-    widths: [400, 800],
   },
 ];
 

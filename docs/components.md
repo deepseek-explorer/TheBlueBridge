@@ -19,15 +19,15 @@ Sections take no data and do no fetching; their copy is defined as constants in 
 
 ### `components/layout`
 
-| Component   | Purpose                                                                                                                                                   |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PageShell` | Skip link, header, a focusable `<main id="main">`, footer.                                                                                                |
-| `Header`    | Sticky navy bar. Wordmark, desktop nav (≥640px), the notification bell (signed in), mobile menu trigger. Border appears on scroll.                        |
-| `MobileNav` | Full-screen native modal `<dialog>`: focus contained, Escape closes it, focus returns to the trigger, it closes on navigation and on widening to desktop. |
-| `NavItem`   | `NavLink` with `aria-current` styling; preloads the route's chunk on hover or focus. `AccountLink` reads "Sign in", or "Account" once signed in.          |
-| `Footer`    | Wordmark, motto, the same links (44px touch targets), copyright. Shared by every page.                                                                    |
-| `Container` | Centred, gutter-padded column (`page` 72rem, `reading` 42rem, `narrow` 34rem).                                                                            |
-| `Section`   | Full-bleed band with `tone`: `default` (paper), `surface` (white) or `inverse` (navy, via `data-tone`).                                                   |
+| Component   | Purpose                                                                                                                                                                                                                            |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageShell` | Skip link, header, a focusable `<main id="main">`, footer.                                                                                                                                                                         |
+| `Header`    | Sticky navy bar. Wordmark, desktop nav (from `wide`, 900px) with a blue-to-pink line under the current page, "Join" (visitors only, a small pill), the notification bell (signed in), mobile menu.                                 |
+| `MobileNav` | Below `wide`: a menu button and a sheet that drops from the header over the page. Not modal: closes on Escape (focus back on the button), a tap outside, focus moving on, and navigation (`lib/useDismiss`, shared with the bell). |
+| `NavItem`   | `NavLink` with `aria-current` styling, as a `tab` or `plain`; preloads the route's chunk on hover or focus. `AccountLink` reads "Sign in", or "Account" for anyone with a session.                                                 |
+| `Footer`    | The soft motto, "Create your account" (visitors only), wordmark, the same links (44px touch targets), copyright. Shared by every page.                                                                                             |
+| `Container` | Centred, gutter-padded column (`page` 72rem, `reading` 42rem, `narrow` 34rem).                                                                                                                                                     |
+| `Section`   | Full-bleed band with `tone`: `default` (paper), `surface` (white) or `inverse` (navy, via `data-tone`).                                                                                                                            |
 
 ### `components/ui`
 
@@ -44,20 +44,40 @@ Sections take no data and do no fetching; their copy is defined as constants in 
 | `DeadEnd`           | Not-found and no-access states: a small original drawing of a bridge that stops mid-air, eyebrow, heading, copy, actions. `page` (admin no access) or `inline` (a missing blog or query). Stars twinkle only when motion is allowed.                                                                                                    |
 | `CharacterCount`    | Length feedback under a field: "8 characters minimum", "3 more characters needed", then "120 / 140" (red over the limit). Composers, comments, the sign-up password.                                                                                                                                                                    |
 | `SegmentedTabs`     | ARIA tabs styled as a square segmented control, with roving tabindex (←/→, Home, End) and a sliding indicator; ids from `tabIds.ts`. The Public / Private tabs of Queries.                                                                                                                                                              |
-| `Wordmark`, `Motto` | The text wordmark, and "Connection • Community • Confluence".                                                                                                                                                                                                                                                                           |
+| `Wordmark`, `Motto` | The text wordmark, and "Connection, Community, Confluence" in soft italics joined by short lines (footer).                                                                                                                                                                                                                              |
 
 ### `components/sections`
 
-| Section            | Used on   | Notes                                                                             |
-| ------------------ | --------- | --------------------------------------------------------------------------------- |
-| `Hero`             | Home      | Tagline is the page `h1`. LCP image at high fetch priority, cropped on mobile.    |
-| `Mission`          | Home      | Problem statement as `h2` (display size), then the mission paragraph (justified). |
-| `Pillars`          | Home      | Four pillars, 2×2 from `sm`, full-bleed on phones, justified copy, equal height.  |
-| `JoinCta`          | Home      | Closing navy band: the motto, "Ready to join?" and **Create your account**.       |
-| `AboutStory`       | About     | `h1` pinned beside the three-part story on desktop.                               |
-| `ClosingStatement` | About     | Large italic statement on navy.                                                   |
-| `PageIntro`        | Community | `h1` and an optional image beside it.                                             |
-| `Audiences`        | Community | Ordered list of two cards, colour-coded blue and pink.                            |
+| Section            | Used on | Notes                                               |
+| ------------------ | ------- | --------------------------------------------------- |
+| `AboutStory`       | About   | `h1` pinned beside the three-part story on desktop. |
+| `ClosingStatement` | About   | Large italic statement on navy.                     |
+
+### `components/sections/home`
+
+Home, in order. From `lg` every section between the hero and the footer is equally tall
+(`--spacing-band`) with its content centred; one grows only if its content needs it. Paper and
+white take turns, also when `HowToJoin` is left out for members (`features/auth/useIsVisitor`).
+
+| Component           | Notes                                                                                                                                                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `QuestionSection`   | The frame of each section: `SectionHeading`, then the content. It is a `#hash` target.                                                                                                                                                              |
+| `Hero`              | Name (`h1`), tagline, two buttons. LCP image at high fetch priority, cropped above its lettering; two lights travel the deck in an SVG with the same crop.                                                                                          |
+| `WhatItIs`          | Three statements, a coin in each. The coins turn together every 4.2 s while on screen.                                                                                                                                                              |
+| `WhoItIsFor`        | Two cards and the bridge between them. `bridgeSequence.ts` moves the letters (transforms only): mixed, then sorted by colour into the two cards, then in order on the bridge; it plays once, and a change of width while it plays ends it finished. |
+| `HowToJoin`         | Visitors only. Four steps that walk through once; choosing one stops the walk. The example code can never be a real one.                                                                                                                            |
+| `WhatHappensInside` | The two previews, on one clock (`lib/useBeat`), so they never change at the same moment.                                                                                                                                                            |
+| `WhatWeStandFor`    | Four values on one line.                                                                                                                                                                                                                            |
+
+Related: `features/blogs/components/BlogsPreview` (the latest real blogs and categories, with the
+Blogs page's own components) and `features/queries/components/QueriesPreview` (made-up examples,
+labelled "Example"; never real queries), both in `components/ui/PreviewFrame` (`inert`, hidden
+from assistive tech, fixed height). `components/ui/sweepButtonClasses` styles the pill buttons;
+`components/ui/BridgeLink` is a text link on the blue-to-pink line. `components/ui/SectionHeading` starts
+every section of Home and Community: the title (`h1` or `h2`), the short line between two dots that
+draws itself, an optional line of text.
+
+With reduced motion every one of these shows its finished state.
 
 ### `components/ui` additions
 
@@ -165,7 +185,7 @@ These lines were written for this build. All are easy to change.
   incomplete.", "See all topics". The same for a private
   query the viewer may not see.
 - **Admin panel, no access:** "Admins only" / "You don't have access to this page".
-- **Image alt text** for the hero and the Community figures image.
+- **Image alt text** for the hero.
 
 ### `features/auth` (sign-in, sign-up, account status)
 
@@ -286,19 +306,33 @@ The search box and `CategoryChips` are part of `BlogFeed`. (`SearchFilterBar` an
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BlogFeed` | Without search or filter: the cached newest-first feed, as before. With them: live results (`useFeedSearch`), 300 ms after typing stops and from 2 characters, older requests cancelled. Empty state with "Clear filters"; error with retry; old results dim instead of jumping. |
 
+### Member map (`features/members/map/`)
+
+The Community page's opening: every approved member on an endless ivory map. Public, so it reads only
+`GET /members/map` (name, photo address, random key). Written for this site with canvas and plain
+elements; no graph, map or gesture library.
+
+| Part               | Purpose                                                                                                                                                                                                                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mapLayout.ts`     | Pure numbers, unit-tested: a rectangle larger than the screen that repeats every way, one member per cell (names can never overlap), sizes, rings and places taken from the random key, simple lines, never crossing, between whoever is near. Sizes, rings and lines mean nothing. |
+| `mapEngine.ts`     | Movement and drawing outside React: drag, glide, arrow-key moves, drift; one canvas for the lines, each from blue to pink; tells React who is near the screen.                                                                                                                      |
+| `MapSurface`       | The map as an element: renders the members near the screen, hover and keyboard highlights. A sideways swipe moves it; up and down scroll the page.                                                                                                                                  |
+| `MapMemberDialogs` | Choosing someone: approved members get `MemberProfilePanel`, found by exact name in the directory (with a choice when members share a name); everyone else a small card.                                                                                                            |
+| `MemberMap`        | The section: heading, **Recentre**, loading/empty/error, a list of names for screen readers.                                                                                                                                                                                        |
+
 ### Members and referrals (`features/members/`, `features/referrals/`)
 
-| Component                     | Purpose                                                                                                                                                                                                                                                                                                                                                              |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MemberDirectory`             | Community page section headed "The community": `SearchFilterBar` (name or occupation, filter by role), then Admins, Ambassadors and Members sub-sections with counts, one full-width card per person ("(You)" beside the signed-in member), "Show more", loading/empty/error. Search results stay in their sections. Approved members only; others get `JoinPrompt`. |
-| `MemberPanel`, `PanelSection` | The side panel a member opens in (bottom sheet on phones): photo, then role, name and one line under it (occupation, or status for admins), then titled sections. Shared by the community directory and the admin Community Directory.                                                                                                                               |
-| `MemberProfilePanel`          | The community directory's panel: profile details (contact, application answers, categories, joined), the member's blogs and comments, and their public queries and replies (`MemberQueries`). Cached (`lib/queryCache`): shown at once when reopened, refreshed in place.                                                                                            |
-| `RoleSections`                | Groups a members list under Admins, Ambassadors and Members with counts. Used by both directories.                                                                                                                                                                                                                                                                   |
-| `ProfileDetails`              | Definition list of a profile: occupation, phone (`tel:`), email (`mailto:`), the application answers (`applicationRows`; unanswered ones are left out), categories, joined. Shared with the admin drawer. Exports `DetailList`.                                                                                                                                      |
-| `RoleLabel`, `StatusLabel`    | Role as small spaced capitals in its colour (admin pink, ambassador blue, member grey); status as a small icon and its name in its colour. No boxes: boxed chips are kept for categories.                                                                                                                                                                            |
-| `MyReferrals`                 | Account page: "People who joined using your code", with the total, role and status of each, and "Show more".                                                                                                                                                                                                                                                         |
-| `ReferralCodeCard`            | Account page, inside the profile card: the member's own referral code in one compact row with **Copy** (clipboard, with a fallback; confirmed by a toast and a ✓, labelled "Copy referral code …").                                                                                                                                                                  |
-| `ReferralRow`                 | One person who used a code. Shared with the admin drawer.                                                                                                                                                                                                                                                                                                            |
+| Component                     | Purpose                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MemberDirectory`             | Community page section headed "Member directory": `SearchFilterBar` (name or occupation, filter by role), then Admins, Ambassadors and Members sub-sections with counts, one full-width card per person ("(You)" beside the signed-in member), "Show more", loading/empty/error. Search results stay in their sections. Approved members only; others get `JoinPrompt`. |
+| `MemberPanel`, `PanelSection` | The side panel a member opens in (bottom sheet on phones): photo, then role, name and one line under it (occupation, or status for admins), then titled sections. Shared by the community directory and the admin Community Directory.                                                                                                                                  |
+| `MemberProfilePanel`          | The community directory's panel: profile details (contact, application answers, categories, joined), the member's blogs and comments, and their public queries and replies (`MemberQueries`). Cached (`lib/queryCache`): shown at once when reopened, refreshed in place.                                                                                               |
+| `RoleSections`                | Groups a members list under Admins, Ambassadors and Members with counts. Used by both directories.                                                                                                                                                                                                                                                                      |
+| `ProfileDetails`              | Definition list of a profile: occupation, phone (`tel:`), email (`mailto:`), the application answers (`applicationRows`; unanswered ones are left out), categories, joined. Shared with the admin drawer. Exports `DetailList`.                                                                                                                                         |
+| `RoleLabel`, `StatusLabel`    | Role as small spaced capitals in its colour (admin pink, ambassador blue, member grey); status as a small icon and its name in its colour. No boxes: boxed chips are kept for categories.                                                                                                                                                                               |
+| `MyReferrals`                 | Account page: "People who joined using your code", with the total, role and status of each, and "Show more".                                                                                                                                                                                                                                                            |
+| `ReferralCodeCard`            | Account page, inside the profile card: the member's own referral code in one compact row with **Copy** (clipboard, with a fallback; confirmed by a toast and a ✓, labelled "Copy referral code …").                                                                                                                                                                     |
+| `ReferralRow`                 | One person who used a code. Shared with the admin drawer.                                                                                                                                                                                                                                                                                                               |
 
 ### Admin panel (`features/admin/`, page `pages/AdminPanelPage.tsx`, route `/adminpanel/*`)
 

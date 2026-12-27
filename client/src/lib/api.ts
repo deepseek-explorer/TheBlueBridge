@@ -8,7 +8,13 @@
  * Network failures surface as code 'NETWORK' with status 0.
  */
 
-const API_BASE = `${(import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')}/api`;
+const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
+const API_BASE = `${API_ORIGIN}/api`;
+
+/** The full address of something the API names by its path (`/api/...`), e.g. an image. */
+export function apiUrl(path: string): string {
+  return API_ORIGIN + path;
+}
 
 export class ApiError extends Error {
   override readonly name = 'ApiError';

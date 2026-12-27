@@ -97,6 +97,30 @@
   }
 }
 
+/* Short windows: the home hero gives up height so its buttons stay on the first screen. */
+@custom-variant short-wide (@media (width >= 56.25rem) and (height <= 47.5rem));
+@custom-variant short-phone (@media (width < 56.25rem) and (height <= 30rem));
+
+/* The brand line: blue to pink, as in the bridge. */
+@utility bg-bridge {
+  background-image: linear-gradient(90deg, var(--color-accent-soft), var(--color-accent-2-soft));
+}
+@utility bg-bridge-down {
+  background-image: linear-gradient(180deg, var(--color-accent-soft), var(--color-accent-2-soft));
+}
+/* The same line as a box's border, around the band's own background. */
+@utility border-bridge {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--color-bg), var(--color-bg)) padding-box,
+    linear-gradient(90deg, var(--color-accent-soft), var(--color-accent-2-soft)) border-box;
+}
+
+/* Real components shown smaller, as a picture of the page they come from (PreviewFrame). */
+@utility preview-scale {
+  zoom: 0.8;
+}
+
 /* Justified body prose. Spacing goes between words only: no word is ever split, so no
    hyphenation (soft hyphens included) and no breaking inside words. Plain wrapping: `pretty`
    pushes words down to balance the last line, which leaves loose justified lines above it.

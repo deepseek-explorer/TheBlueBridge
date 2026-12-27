@@ -1,8 +1,8 @@
-import { apiRequest } from '../../lib/api';
+import { apiRequest, apiUrl, retryTransient } from '../../lib/api';
 import type { Page } from '../../lib/usePagedList';
 import type { Role } from '../auth/types';
 import { getAccessToken } from '../auth/session';
-import type { MemberProfile, MemberSummary } from './types';
+import type { MapMember, MemberProfile, MemberSummary } from './types';
 
 export const DIRECTORY_PAGE_SIZE = 20;
 
@@ -40,6 +40,45 @@ export async function fetchDirectoryPage(
 export async function fetchCommunitySize(signal: AbortSignal): Promise<number> {
   const data = (await apiRequest('/members/count', { signal })) as { count: number };
   return data.count;
+}
+
+/** Everyone on the member map. Public: names, photos and random keys only. */
+export async function fetchMapMembers(signal: AbortSignal): Promise<MapMember[]> {
+  const data = (await retryTransient(
+    () => apiRequest('/members/map', { signal }),
+    [1000, 3000],
+    signal,
+  )) as { members: MapMember[] };
+  return data.members.map((member) => ({
+    ...member,
+    photoUrl: member.photoUrl && apiUrl(member.photoUrl),
+  }));
+}
+
+/**
+ * The members with exactly this name, from the directory (approved viewers only). The map says
+ * nothing that identifies a profile, so this is how one is found from it: usually one person,
+ * more when members share a name.
+ */
+export async function fetchMembersNamed(
+  name: string,
+  signal: AbortSignal,
+): Promise<MemberSummary[]> {
+  const { queryMin, queryMax } = DIRECTORY_SEARCH_RULES;
+  const q = name.length >= queryMin ? name.slice(0, queryMax) : '';
+  const found: MemberSummary[] = [];
+  let cursor: string | null = null;
+  do {
+    const page: Page<MemberSummary, DirectoryCounts> = await fetchDirectoryPage(
+      { q, roles: [] },
+      cursor,
+      50,
+      signal,
+    );
+    found.push(...page.items.filter((member) => member.name === name));
+    cursor = page.nextCursor;
+  } while (cursor !== null);
+  return found;
 }
 
 /** A member's full profile (approved viewers only). Cached by the caller (useQuery). */

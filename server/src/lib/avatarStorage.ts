@@ -1,4 +1,9 @@
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 
 import type { R2Config } from '../config/env.ts';
 
@@ -16,6 +21,8 @@ export interface AvatarStorage {
   urlOf: AvatarUrl;
   /** Stores a processed photo under a new, never-reused key. */
   put(key: string, body: Buffer): Promise<void>;
+  /** Reads a stored photo; rejects when there is none under this key. */
+  get(key: string): Promise<Buffer>;
   /** Deletes a photo. Deleting a key that does not exist succeeds. */
   remove(key: string): Promise<void>;
 }
@@ -60,6 +67,11 @@ export function createR2AvatarStorage(config: R2Config): AvatarStorage {
         }),
       );
     },
+    async get(key) {
+      const { Body } = await client.send(new GetObjectCommand({ Bucket: config.bucket, Key: key }));
+      if (!Body) throw new Error('Stored photo has no content');
+      return Buffer.from(await Body.transformToByteArray());
+    },
     async remove(key) {
       await client.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: key }));
     },
@@ -71,5 +83,6 @@ export const DISABLED_AVATAR_STORAGE: AvatarStorage = {
   enabled: false,
   urlOf: () => null,
   put: () => Promise.reject(new Error('Avatar storage is not configured')),
+  get: () => Promise.reject(new Error('Avatar storage is not configured')),
   remove: () => Promise.reject(new Error('Avatar storage is not configured')),
 };

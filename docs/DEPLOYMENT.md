@@ -131,7 +131,6 @@ the site can reach it (`VITE_API_URL`). So Vercel is set up in two passes around
 2. **Vercel, second pass**: project → **Settings → Environment Variables**. For each, type the
    **Key** and **Value**, tick only **Production**, and **Save**:
    - `VITE_API_URL` = the Render URL (no `/api`, no trailing slash)
-   - `VITE_SITE_URL` = your site URL
 3. **Redeploy**: **Deployments** → the latest one → **⋯** → **Redeploy**. `VITE_` values are
    built into the site's JavaScript, so a change only takes effect after a redeploy.
 4. **Supabase prod** → Authentication → URL Configuration → **Site URL** = your site URL.
@@ -140,8 +139,8 @@ the site can reach it (`VITE_API_URL`). So Vercel is set up in two passes around
 Preview deployments get their own URLs, which the API does not allow (CORS). Test on the
 Production URL, or add a fixed preview domain to `CORS_ORIGINS`.
 
-With a custom domain later: update `CORS_ORIGINS`, `VITE_SITE_URL` (+ redeploy), the Supabase
-Site URL, and, if the API moves to its own domain, `connect-src` in `vercel.json`.
+The canonical and social preview address is fixed in `client/src/app/site.ts` (`SITE_URL`) and
+`client/index.html`. If the domain changes: update both, `CORS_ORIGINS`, the Supabase Site URL, and, if the API moves to its own domain, `connect-src` in `vercel.json`.
 
 ---
 
@@ -173,12 +172,11 @@ wrong (for example a non-https `CORS_ORIGINS`, or no certificate path in product
 
 ### Vercel (site, prod)
 
-| Name                            | Value                                                        | Secret |
-| ------------------------------- | ------------------------------------------------------------ | ------ |
-| `VITE_SITE_URL`                 | your site URL from Vercel → Settings → Domains (second pass) | no     |
-| `VITE_API_URL`                  | the Render URL, no `/api`, no trailing slash (second pass)   | no     |
-| `VITE_SUPABASE_URL`             | `https://<prod-ref>.supabase.co`                             | no     |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | prod `sb_publishable_…`                                      | no     |
+| Name                            | Value                                                      | Secret |
+| ------------------------------- | ---------------------------------------------------------- | ------ |
+| `VITE_API_URL`                  | the Render URL, no `/api`, no trailing slash (second pass) | no     |
+| `VITE_SUPABASE_URL`             | `https://<prod-ref>.supabase.co`                           | no     |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | prod `sb_publishable_…`                                    | no     |
 
 Everything here is public by design (it ships in the site's JavaScript). Never put the secret
 key or the database URL in Vercel.

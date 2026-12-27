@@ -3,13 +3,14 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import { useBackdropDismiss } from '../../lib/useBackdropDismiss';
 
+/** On phones the popup and the drawer are a bottom sheet. */
+const SHEET = 'mx-0 mt-auto mb-0 h-fit max-h-[90dvh]';
+
 const VARIANTS = {
   /** A centred panel. */
-  popup:
-    'sm:m-auto sm:h-fit sm:max-h-[min(90dvh,48rem)] sm:w-[calc(100%-3rem)] sm:max-w-narrow sm:border',
+  popup: `${SHEET} sm:m-auto sm:h-fit sm:max-h-[min(90dvh,48rem)] sm:w-[calc(100%-3rem)] sm:max-w-narrow sm:border`,
   /** A full-height panel along the right edge. */
-  drawer:
-    'sm:my-0 sm:mr-0 sm:ml-auto sm:h-dvh sm:max-h-none sm:w-full sm:max-w-reading sm:border-l',
+  drawer: `${SHEET} sm:my-0 sm:mr-0 sm:ml-auto sm:h-dvh sm:max-h-none sm:w-full sm:max-w-reading sm:border-l`,
 } as const;
 
 interface DialogProps {
@@ -31,7 +32,7 @@ interface DialogProps {
  * - Escape and a click on the backdrop ask to close;
  * - the page behind does not scroll (`html:has(dialog[open])` in index.css);
  * - focus returns to whatever had it when the dialog opened.
- * On phones it is a bottom sheet; from `sm` up, a centred popup or a side drawer.
+ * A centred popup or a side drawer (on phones, a bottom sheet).
  */
 export function Dialog({
   open,
@@ -83,7 +84,7 @@ export function Dialog({
         returnFocusTo.current?.focus();
       }}
       className={cn(
-        'mx-0 mt-auto mb-0 h-fit max-h-[90dvh] w-full max-w-none border-border bg-bg p-0 text-text',
+        'w-full max-w-none border-border bg-bg p-0 text-text',
         'backdrop:bg-primary/60 open:flex open:flex-col',
         VARIANTS[variant],
         className,

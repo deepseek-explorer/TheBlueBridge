@@ -83,5 +83,13 @@ export async function toAvatarWebp(data: Buffer): Promise<Buffer> {
   }
 }
 
+/** Side of a photo on the member map: sharp on dense screens at the size it is drawn. */
+const THUMBNAIL_SIZE = 160;
+
+/** A small copy of a stored photo. */
+export function toAvatarThumbnail(photo: Buffer): Promise<Buffer> {
+  return sharp(photo).resize(THUMBNAIL_SIZE, THUMBNAIL_SIZE).webp({ quality: 78 }).toBuffer();
+}
+
 /** Shown when the upload is over AVATAR_LIMITS.maxBytes. */
 export const AVATAR_TOO_LARGE = `Choose an image under ${AVATAR_LIMITS.maxBytes / (1024 * 1024)} MB.`;

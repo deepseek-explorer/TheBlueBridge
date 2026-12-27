@@ -142,3 +142,23 @@ export function searchRateLimit(clientIpHeader: ClientIpHeader | null, params: r
     skip: (req) => params.every((param) => req.query[param] === undefined),
   });
 }
+
+/** The public member map's list: once per visit and per return to the tab. */
+export function memberMapRateLimit(clientIpHeader: ClientIpHeader | null) {
+  return rateLimit({
+    ...common,
+    windowMs: 60_000,
+    limit: 60,
+    keyGenerator: clientIpKey(clientIpHeader),
+  });
+}
+
+/** The member map's photos: one request each, so enough to look around a map of hundreds. */
+export function mapPhotoRateLimit(clientIpHeader: ClientIpHeader | null) {
+  return rateLimit({
+    ...common,
+    windowMs: 60_000,
+    limit: 900,
+    keyGenerator: clientIpKey(clientIpHeader),
+  });
+}

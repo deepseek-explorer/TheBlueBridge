@@ -2,8 +2,8 @@
 
 export const SITE_NAME = 'The Blue Bridge';
 
-/** Canonical origin without a trailing slash, e.g. "https://example.org". */
-export const SITE_URL = (import.meta.env.VITE_SITE_URL ?? '').replace(/\/+$/, '');
+/** The live site: canonical and social preview addresses, wherever it was built. */
+export const SITE_URL = 'https://www.thebluebridgecommunity.com';
 
 export const OG_IMAGE = {
   path: '/og-image.jpg',

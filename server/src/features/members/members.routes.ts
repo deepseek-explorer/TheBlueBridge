@@ -13,9 +13,9 @@ import {
 
 /**
  * Profiles as other people see them. The directory carries contact details (phone, email),
- * so it is for approved members only, never for anonymous visitors or scrapers. Visitors get
- * only GET /members/count, the community's size; no profile of anyone. (`/members/count` is matched before
- * `/members/:userId`, which would 404 for it anyway: "count" is not a uuid.)
+ * so it is for approved members only, never for anonymous visitors or scrapers. Visitors get only
+ * the count here, and the public map (features/memberMap: names and photos). (`/members/count`
+ * is matched before `/members/:userId`, which would 404 for it anyway: "count" is not a uuid.)
  */
 export function membersRoutes(deps: {
   db: Db;

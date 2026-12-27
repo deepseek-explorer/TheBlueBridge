@@ -42,6 +42,4 @@ function imageSet(name: string, widths: number[], width: number, height: number)
   };
 }
 
-export const HERO_BRIDGE = imageSet('hero-bridge', [640, 960, 1280, 1758], 1758, 878);
-
-export const BRIDGE_FIGURES = imageSet('bridge-figures', [400, 800], 800, 400);
+export const HERO_BRIDGE = imageSet('hero-bridge', [640, 960, 1280, 1758], 1758, 426);

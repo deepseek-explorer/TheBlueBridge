@@ -26,6 +26,10 @@ export function createFakeAvatarStorage(): FakeAvatarStorage {
       objects.set(key, body);
       return Promise.resolve();
     },
+    get: (key) => {
+      const body = objects.get(key);
+      return body ? Promise.resolve(body) : Promise.reject(new Error('no such photo'));
+    },
     remove: (key) => {
       if (storage.failRemovals) return Promise.reject(new Error('storage unavailable'));
       removed.push(key);

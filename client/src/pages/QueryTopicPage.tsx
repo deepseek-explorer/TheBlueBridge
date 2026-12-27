@@ -36,7 +36,7 @@ export function QueryTopicPage() {
   usePageHead(
     topic
       ? {
-          title: `${topicTitle(topic)} — The Blue Bridge`,
+          title: `${topicTitle(topic)} | The Blue Bridge`,
           description: 'Questions answered by the Blue Bridge’s ambassadors.',
           noindex: true,
         }

@@ -188,6 +188,7 @@ describe(
         '/categories',
         '/profile-options',
         '/members/count',
+        '/members/map',
         '/blogs',
         '/blogs?q=notes',
         `/blogs/${techBlog}`,

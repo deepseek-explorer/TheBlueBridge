@@ -15,7 +15,7 @@ export function Wordmark({ className, onClick }: WordmarkProps) {
       to="/"
       onClick={onClick}
       className={cn(
-        'inline-flex min-h-11 items-center font-display text-wordmark text-text',
+        'inline-flex min-h-11 items-center font-display text-wordmark font-medium whitespace-nowrap text-text',
         className,
       )}
     >

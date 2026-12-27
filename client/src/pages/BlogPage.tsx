@@ -36,12 +36,12 @@ export function BlogPage() {
   usePageHead(
     blog
       ? {
-          title: `${blog.title} — The Blue Bridge`,
+          title: `${blog.title} | The Blue Bridge`,
           description: summarise(blog.body ?? blog.excerpt, DESCRIPTION_LENGTH),
         }
       : status === 'missing'
         ? {
-            title: 'Blog not available — The Blue Bridge',
+            title: 'Blog not available | The Blue Bridge',
             description: 'This blog is no longer available.',
             noindex: true,
           }

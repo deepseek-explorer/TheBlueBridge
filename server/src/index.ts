@@ -6,6 +6,7 @@ import { createSupabaseTokenVerifier } from './lib/accessToken.ts';
 import { createR2AvatarStorage, DISABLED_AVATAR_STORAGE } from './lib/avatarStorage.ts';
 import { createSupabaseIdentity } from './lib/identity.ts';
 import { createLogger } from './lib/logger.ts';
+import { createPublicKeyer } from './lib/publicKeys.ts';
 
 const config = (() => {
   try {
@@ -49,6 +50,7 @@ const app = createApp({
   identity: createSupabaseIdentity(config.supabase),
   verifyAccessToken: createSupabaseTokenVerifier(config.supabase.url),
   avatars: config.r2 === null ? DISABLED_AVATAR_STORAGE : createR2AvatarStorage(config.r2),
+  publicKey: createPublicKeyer(config.supabase.secretKey, 'blue-bridge/member-map'),
 });
 
 const server = app.listen(config.port, config.host, () => {

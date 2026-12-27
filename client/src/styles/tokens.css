@@ -19,6 +19,7 @@
   --palette-slate-700: #454d61;
   --palette-paper: #f6f3ec;
   --palette-white: #ffffff;
+  --palette-ivory: #f2e9d5;
   --palette-hairline: #ddd6c9;
   --palette-blue-400: #7fa9ef;
   --palette-blue-600: #3563c4;
@@ -132,6 +133,11 @@
     var(--palette-brown-400) 17%,
     var(--palette-white)
   );
+  /* Light brand tints behind icons and letters (home). Text on them: accent, accent-2, primary. */
+  --color-accent-tint: color-mix(in srgb, var(--palette-blue-400) 25%, var(--palette-white));
+  --color-accent-2-tint: color-mix(in srgb, var(--palette-pink-400) 28%, var(--palette-white));
+  /* The member map, so it stands apart from the paper around it. */
+  --color-map: var(--palette-ivory);
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -174,8 +180,6 @@
   --text-wordmark--letter-spacing: 0.025em;
   --text-lead: clamp(1.5rem, 1.25rem + 0.9vw, 1.875rem);
   --text-lead--line-height: 1.375;
-  --text-tagline: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-  --text-tagline--line-height: 1.25;
   --text-h2: clamp(1.875rem, 1.5rem + 1.2vw, 2.5rem);
   --text-h2--line-height: 1.2;
   --text-h1: clamp(1.875rem, 1.35rem + 2vw, 3rem);
@@ -185,9 +189,35 @@
   --text-numeral: clamp(3rem, 2.2rem + 3vw, 4.5rem);
   --text-numeral--line-height: 1;
 
+  /* Home: the name in the hero, each section's question, the three statements, the line under a
+     question and the card headings. */
+  --text-hero: clamp(min(2.0625rem, 8.8vw), 5.6vw, 4.625rem);
+  --text-hero--line-height: 1.08;
+  --text-hero--letter-spacing: 0.055em;
+  --text-hero-line: clamp(1.125rem, 1.8vw, 1.4375rem);
+  --text-hero-line--line-height: 1.4;
+  --text-question: clamp(1.6875rem, 2.7vw + 0.1rem, 2.375rem);
+  --text-question--line-height: 1.2;
+  /* The longest statement fills the page column on one line from 640px. */
+  --text-statement: clamp(1.3125rem, 4.7vw, 3.375rem);
+  --text-statement--line-height: 1.7;
+  --text-lede: clamp(1.0625rem, 0.95rem + 0.4vw, 1.1875rem);
+  --text-lede--line-height: 1.6;
+  /* Under a title that must lead (Blogs and Queries). */
+  --text-lede-sm: 1.0625rem;
+  --text-lede-sm--line-height: 1.5;
+  --text-card-title: 1.3125rem;
+  --text-card-title--line-height: 1.2;
+  /* The soft motto in the footer: one line, even at 320px. */
+  --text-motto: clamp(0.875rem, 4.3vw, 1.0625rem);
+  --text-motto--line-height: 1.6;
+
   --tracking-tight: -0.01em;
   --tracking-wordmark: 0.025em;
   --tracking-caps: 0.2em;
+
+  /* Where the full navbar and the home page's side-by-side layouts start (900px). */
+  --breakpoint-wide: 56.25rem;
 
   /* Layout */
   --container-page: 72rem;
@@ -195,14 +225,20 @@
   --container-narrow: 34rem;
   /* The Blogs pages' three columns from 1280px: 2 x 312px sides, 2 x 28px gaps, a 760px centre. */
   --container-blogs: 93rem;
-  --container-hero: 110rem; /* the hero image's natural width (1758px) */
+  --container-hero: 95rem;
   --spacing-gutter: 1.5rem;
   --spacing-header: 4.25rem;
+  /* Home, from `lg`: every section is one screen under the header, within limits (they grow if
+     their content needs it). And the space between a section's header and its content. */
+  --spacing-band: clamp(38.75rem, 100svh - 4.25rem, 51.25rem);
+  --spacing-band-gap: clamp(2.25rem, 5svh, 3.25rem);
+  /* Community: the member map's section from `lg` (one screen under the header, within limits),
+     and the map alone, under its heading, on smaller screens. */
+  --spacing-map: clamp(37.5rem, 100svh - 4.25rem, 51.25rem);
+  --spacing-map-phone: clamp(22rem, 62svh, 34rem);
   --spacing-section: clamp(4rem, 2.75rem + 4.5vw, 7rem);
 
-  --aspect-hero: 1758 / 878; /* hero-bridge native ratio */
-  --aspect-hero-crop: 8 / 5; /* mobile crop: trims ~10% each side to enlarge the lockup */
-  --aspect-figures: 2 / 1;
+  --aspect-hero: 1758 / 426; /* hero-bridge, cropped above its lettering */
 
   /* Shape: the brand is square-cornered with no drop shadows. */
   --radius-none: 0;
@@ -219,6 +255,8 @@
   --animate-row-in: row-in 450ms var(--ease-out) both;
   --animate-fade: fade calc(var(--duration-reveal) * 1.6) var(--ease-out) both;
   --animate-twinkle: twinkle 4s ease-in-out infinite;
+  /* The dashes of the home bridge's arrows (one dash and gap: 19 units). */
+  --animate-flow: flow 1.5s linear infinite;
   /* Something the user just posted: rises in, with a soft blue wash that fades. */
   --animate-arrive: arrive 1.6s var(--ease-out) backwards;
   /* Loading placeholders. Reduced motion stops it (see index.css). */
@@ -255,6 +293,11 @@
     }
     50% {
       opacity: 1;
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -19;
     }
   }
   @keyframes arrive {

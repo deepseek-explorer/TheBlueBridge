@@ -28,6 +28,18 @@ const typescript = {
   },
 };
 
+/** node:test's describe/it return promises the runner itself awaits. */
+const nodeTests = {
+  '@typescript-eslint/no-floating-promises': [
+    'error',
+    {
+      allowForKnownSafeCalls: [
+        { from: 'package', package: 'node:test', name: ['describe', 'it', 'test'] },
+      ],
+    },
+  ],
+};
+
 export default tseslint.config(
   { ignores: ['**/dist', '**/node_modules', '**/coverage'] },
 
@@ -68,6 +80,8 @@ export default tseslint.config(
     },
   },
 
+  { files: ['client/src/**/*.test.ts'], rules: nodeTests },
+
   // -------------------------------------------- shared (imported by client and server)
   { files: ['shared/**/*.ts'], ...typescript },
 
@@ -78,15 +92,7 @@ export default tseslint.config(
     languageOptions: { ...typescript.languageOptions, globals: globals.node },
     rules: {
       ...typescript.rules,
-      // node:test's describe/it return promises the runner itself awaits.
-      '@typescript-eslint/no-floating-promises': [
-        'error',
-        {
-          allowForKnownSafeCalls: [
-            { from: 'package', package: 'node:test', name: ['describe', 'it', 'test'] },
-          ],
-        },
-      ],
+      ...nodeTests,
     },
   },
 );
