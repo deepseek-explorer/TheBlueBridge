@@ -4,11 +4,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../features/auth/authContext';
 import { AuthShell } from '../features/auth/components/AuthShell';
 import { SignInForm } from '../features/auth/components/SignInForm';
+import { SlowAccountHelp } from '../features/auth/components/SlowAccountHelp';
 import { AUTH_PATHS, destinationAfterSignIn, safeNextPath } from '../features/auth/paths';
 import { Button } from '../components/ui/Button';
 
 export function SignInPage() {
-  const { state, reload } = useAuth();
+  const { state, reload, startOver } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNextPath(params.get('next'));
@@ -42,10 +43,18 @@ export function SignInPage() {
             You’re signed in, but the site couldn’t reach its server just now. It will keep trying;
             you can also try again yourself.
           </p>
-          <Button onClick={reload}>Try again</Button>
+          <div className="flex flex-wrap gap-4">
+            <Button onClick={reload}>Try again</Button>
+            <Button variant="outline" onClick={() => void startOver()}>
+              Sign in again
+            </Button>
+          </div>
         </div>
       ) : (
-        <SignInForm />
+        <div className="flex flex-col gap-6">
+          <SignInForm />
+          {state.status === 'loading' && <SlowAccountHelp />}
+        </div>
       )}
     </AuthShell>
   );

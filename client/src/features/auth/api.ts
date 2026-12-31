@@ -1,8 +1,15 @@
 import { apiRequest } from '../../lib/api';
 import type { Me, SignupInput } from './types';
 
+/** A server that accepts the request but never answers must not leave the account loading. */
+const PROFILE_TIMEOUT_MS = 10_000;
+
 export async function fetchMe(token: string, signal?: AbortSignal): Promise<Me> {
-  const data = (await apiRequest('/me', { token, signal })) as { user: Me };
+  const data = (await apiRequest('/me', {
+    token,
+    signal,
+    timeoutMs: PROFILE_TIMEOUT_MS,
+  })) as { user: Me };
   return data.user;
 }
 

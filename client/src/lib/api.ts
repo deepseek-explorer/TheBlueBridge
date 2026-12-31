@@ -39,6 +39,8 @@ interface RequestOptions {
   token?: string;
   /** Cancels the request; the promise then rejects with the fetch AbortError. */
   signal?: AbortSignal | undefined;
+  /** Gives up on an answer that takes longer, as a network failure. */
+  timeoutMs?: number;
 }
 
 /** Resolves to the parsed JSON body; the caller states its shape. Throws ApiError. */
@@ -49,6 +51,11 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
   if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (options.token !== undefined) headers.Authorization = `Bearer ${options.token}`;
 
+  const signals = [
+    ...(options.signal ? [options.signal] : []),
+    ...(options.timeoutMs === undefined ? [] : [AbortSignal.timeout(options.timeoutMs)]),
+  ];
+
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
@@ -57,7 +64,7 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
       ...(options.body !== undefined && {
         body: isForm ? (options.body as FormData) : JSON.stringify(options.body),
       }),
-      ...(options.signal && { signal: options.signal }),
+      ...(signals.length > 0 && { signal: AbortSignal.any(signals) }),
     });
   } catch (error) {
     if (options.signal?.aborted) throw error; // cancelled on purpose, not a network failure

@@ -6,6 +6,7 @@ import { Section } from '../../components/layout/Section';
 import { Button } from '../../components/ui/Button';
 import { StateMessage } from '../../components/ui/StateMessage';
 import { useAuth } from './authContext';
+import { SlowAccountHelp } from './components/SlowAccountHelp';
 import { signInPathFor } from './paths';
 
 /**
@@ -14,7 +15,7 @@ import { signInPathFor } from './paths';
  * Role and status checks are the page's job (and always the API's).
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { state, reload } = useAuth();
+  const { state, reload, startOver } = useAuth();
   const { pathname, search } = useLocation();
 
   if (state.status === 'signedIn') return children;
@@ -25,17 +26,29 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     <Section aria-labelledby="page-title">
       <Container width="narrow">
         {state.status === 'loading' ? (
-          <div aria-busy="true" className="flex min-h-64 items-center justify-center">
-            <h1 id="page-title" className="text-sm text-text-muted motion-safe:animate-shimmer">
+          <div className="flex min-h-64 flex-col items-center justify-center gap-6 text-center">
+            <h1
+              id="page-title"
+              aria-busy="true"
+              className="text-sm text-text-muted motion-safe:animate-shimmer"
+            >
               Loading your account…
             </h1>
+            <SlowAccountHelp />
           </div>
         ) : (
           <StateMessage
             role="alert"
             headingLevel="h1"
             title="We couldn’t load your account"
-            action={<Button onClick={reload}>Try again</Button>}
+            action={
+              <div className="flex flex-wrap justify-center gap-4">
+                <Button onClick={reload}>Try again</Button>
+                <Button variant="outline" onClick={() => void startOver()}>
+                  Sign in again
+                </Button>
+              </div>
+            }
           >
             Check your connection, then try again.
           </StateMessage>

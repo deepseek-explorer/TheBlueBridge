@@ -23,6 +23,8 @@ export interface AuthContextValue {
    */
   signIn: (email: string, password: string, remember: boolean) => Promise<SignInResult>;
   signOut: () => Promise<void>;
+  /** Forget the session on this device and show the sign-in form, even if the server is down. */
+  startOver: () => Promise<void>;
   /** Fetch the profile again (after an error), showing the loading state meanwhile. */
   reload: () => void;
   /**
