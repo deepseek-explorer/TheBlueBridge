@@ -22,6 +22,9 @@ import type { Me } from './types';
  */
 const PROFILE_RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000, 15_000];
 
+/** How long to wait for supabase-js to load and report the stored session. */
+const SESSION_WAIT_MS = 8_000;
+
 type Profile =
   | { status: 'loading'; userId: string }
   | { status: 'ready'; userId: string; me: Me }
@@ -45,32 +48,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   /** The last profile status seen, to notice an approval when it happens. */
   const lastSeen = useRef<{ userId: string; status: Me['status'] } | null>(null);
 
-  useEffect(() => {
-    const loading = getSupabase();
-    if (!loading) return;
-    let unsubscribe: (() => void) | undefined;
-    let unmounted = false;
-    void loading.then((supabase) => {
-      if (unmounted) return;
-      // Only record the change here: supabase-js advises against awaiting its own
-      // calls inside this callback.
-      const { data } = supabase.auth.onAuthStateChange((event, session) => {
-        // Signed out here, in another tab, or because the session ran out: leave no copy of it
-        // in either storage, and forget the "Remember me" choice (authStorage.ts).
-        if (event === 'SIGNED_OUT') forgetStoredSessions();
-        // Another tab's sign-in or refresh is broadcast here too; a tab that holds no session
-        // of its own (one that isn't remembered stays in its tab) stays signed out.
-        setUserId(session && hasStoredSession() ? session.user.id : null);
-      });
-      unsubscribe = () => {
-        data.subscription.unsubscribe();
-      };
+  const unsubscribe = useRef<(() => void) | null>(null);
+
+  /** The Supabase client, with this provider listening to its session (subscribed once). */
+  const connect = useCallback(async () => {
+    const supabase = await getSupabase();
+    if (!supabase || unsubscribe.current) return supabase;
+    // Only record the change here: supabase-js advises against awaiting its own
+    // calls inside this callback.
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      // Signed out here, in another tab, or because the session ran out: leave no copy of it
+      // in either storage, and forget the "Remember me" choice (authStorage.ts).
+      if (event === 'SIGNED_OUT') forgetStoredSessions();
+      // Another tab's sign-in or refresh is broadcast here too; a tab that holds no session
+      // of its own (one that isn't remembered stays in its tab) stays signed out.
+      setUserId(session && hasStoredSession() ? session.user.id : null);
     });
+    unsubscribe.current = () => {
+      data.subscription.unsubscribe();
+    };
+    return supabase;
+  }, []);
+
+  useEffect(() => {
+    // No answer about the session yet: offer the sign-in form rather than wait forever. A
+    // session that turns up later still signs the person in.
+    const offerSignIn = () => {
+      setUserId((current) => (current === undefined ? null : current));
+    };
+    const timer = setTimeout(offerSignIn, SESSION_WAIT_MS);
+    let unmounted = false;
+    connect().then(() => {
+      if (unmounted) stopListening();
+    }, offerSignIn);
+    function stopListening() {
+      unsubscribe.current?.();
+      unsubscribe.current = null;
+    }
     return () => {
       unmounted = true;
-      unsubscribe?.();
+      clearTimeout(timer);
+      stopListening();
     };
-  }, []);
+  }, [connect]);
 
   // Cached API data belongs to whoever was signed in: another account (or none) starts afresh.
   const cachedFor = useRef<string | null | undefined>(undefined);
@@ -169,7 +189,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(
     async (email: string, password: string, remember: boolean): Promise<SignInResult> => {
-      const supabase = await getSupabase();
+      const supabase = await connect().catch(() => null);
       if (!supabase) return { ok: false, reason: 'unavailable' };
       setNotice(undefined);
       // Before signing in, so supabase-js saves the new session in the chosen storage.
@@ -186,7 +206,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         reason: error.code === 'invalid_credentials' ? 'invalid' : 'unavailable',
       };
     },
-    [],
+    [connect],
   );
 
   const signOut = useCallback(async () => {
@@ -195,6 +215,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (result?.error) toast.error('Signing out didn’t finish. Please try again.');
     else toast.success('You’re signed out. See you soon.');
   }, [toast]);
+
+  const startOver = useCallback(async () => {
+    // Only this device, and without needing the network: the session here is dropped first.
+    await (await getSupabase())?.auth.signOut({ scope: 'local' });
+  }, []);
 
   const reload = useCallback(() => {
     setProfile((current) => current && { status: 'loading', userId: current.userId });
@@ -233,8 +258,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [userId, profile, notice]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ state, signIn, signOut, reload, refresh, setMe, checkApproval }),
-    [state, signIn, signOut, reload, refresh, setMe, checkApproval],
+    () => ({ state, signIn, signOut, startOver, reload, refresh, setMe, checkApproval }),
+    [state, signIn, signOut, startOver, reload, refresh, setMe, checkApproval],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
